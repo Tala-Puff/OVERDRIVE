@@ -91,6 +91,207 @@
       22% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); }
       100% { opacity: 0; transform: translate(-50%, -42px) scale(0.95); }
     }
+
+    /* Mobile layout: keep the menu usable on narrow and short screens. */
+    @media (max-width: 639px) {
+      html, body {
+        min-height: 100%;
+        min-height: 100dvh;
+      }
+
+      #menu-overlay {
+        min-height: 100%;
+        min-height: 100dvh;
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-top: max(0.75rem, env(safe-area-inset-top));
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        gap: 0.75rem;
+      }
+
+      #menu-overlay > div:nth-child(2) {
+        flex-shrink: 0;
+      }
+
+      #menu-overlay > div:last-child {
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-bottom: 0.15rem;
+      }
+
+      #menu-overlay > div:last-child > .ov-panel {
+        padding: 0.65rem;
+        border-radius: 1.15rem;
+      }
+
+      #menu-overlay .tab-btn {
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+        font-size: 0.68rem;
+        white-space: nowrap;
+      }
+
+      #menu-overlay #live-preview-badge {
+        font-size: 0.62rem;
+        white-space: nowrap;
+      }
+
+      #char-list, #cam-list {
+        gap: 0.4rem;
+      }
+
+      #btn-play {
+        min-height: 3rem;
+        font-size: 1rem;
+      }
+
+      #studio-modal, #pause-overlay, #gameover-overlay {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-top: max(0.75rem, env(safe-area-inset-top));
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      }
+
+      #studio-modal > .ov-panel {
+        max-height: 88dvh;
+        overflow-y: auto;
+      }
+
+      #hud-top {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        gap: 0.35rem;
+      }
+
+      #hud-top > div {
+        min-width: 0;
+        gap: 0.35rem;
+      }
+
+      #hud-top .ov-hud-pill {
+        border-width: 1px;
+      }
+
+      #hud-top > div:last-child > .ov-hud-pill:first-child {
+        max-width: 7.4rem;
+        padding: 0.35rem 0.45rem;
+        gap: 0.25rem;
+      }
+
+      #mission-title {
+        font-size: 0.55rem;
+        line-height: 1.1;
+      }
+
+      #mission-prog {
+        font-size: 0.65rem;
+      }
+
+      #btn-mute-hud {
+        width: 2.25rem;
+        height: 2.25rem;
+        flex-shrink: 0;
+      }
+
+      #neuro-badge {
+        top: 4.4rem;
+        padding: 0.45rem 0.7rem;
+        gap: 0.45rem;
+      }
+
+      #neuro-icon {
+        width: 1.8rem;
+        height: 1.8rem;
+      }
+
+      #neuro-label {
+        font-size: 1rem;
+      }
+
+      #power-stack {
+        right: max(0.5rem, env(safe-area-inset-right));
+        bottom: max(0.65rem, env(safe-area-inset-bottom));
+        gap: 0.4rem;
+      }
+
+      #power-stack .power-btn {
+        width: 2.65rem;
+        height: 2.65rem;
+        border-radius: 0.85rem;
+      }
+
+      #mobile-controls {
+        left: max(0.55rem, env(safe-area-inset-left));
+        bottom: max(0.65rem, env(safe-area-inset-bottom));
+      }
+
+      #mobile-controls > div {
+        width: 7.4rem;
+        height: 7.4rem;
+        gap: 0.25rem;
+      }
+
+      #mobile-controls button {
+        min-width: 2.25rem;
+        min-height: 2.25rem;
+        font-size: 1.05rem;
+        touch-action: manipulation;
+      }
+
+      #mobile-controls button:active,
+      .power-btn:active {
+        filter: brightness(1.25);
+      }
+    }
+
+    @media (max-width: 380px) {
+      #menu-overlay {
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+      }
+
+      #menu-overlay h1 {
+        font-size: 1.25rem;
+      }
+
+      #menu-overlay > div:nth-child(2) > div:last-child {
+        gap: 0.3rem;
+      }
+
+      #btn-studio-toggle {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        font-size: 0.65rem;
+      }
+
+      #hud-top > div:last-child > .ov-hud-pill:first-child {
+        max-width: 6.2rem;
+      }
+    }
+
+    @media (max-height: 700px) and (max-width: 639px) {
+      #menu-overlay {
+        justify-content: flex-start;
+        gap: 0.55rem;
+      }
+
+      #menu-overlay > div:last-child {
+        margin-top: 0;
+      }
+
+      #menu-overlay > div:last-child > .ov-panel {
+        padding: 0.5rem;
+      }
+
+      #menu-overlay #char-list button,
+      #menu-overlay #cam-list button {
+        min-height: 3.25rem;
+      }
+    }
+
   </style>
 </head>
 <body>
