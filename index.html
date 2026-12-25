@@ -599,29 +599,29 @@ const CAMERAS = [
   {
     id: 'classic',
     name: 'Classic',
-    desc: 'Subway angle',
+    desc: 'Subway-style chase view',
     img: '',
-    pos: { x: 0, y: 5.8, z: 9.2 },
-    lookY: 1.4,
-    fov: 62
+    pos: { x: 0, y: 4.25, z: 9.2 },
+    lookY: 1.7,
+    fov: 66
   },
   {
     id: 'angled',
     name: 'Angled',
-    desc: 'Dynamic 3/4',
+    desc: 'Slightly angled chase view',
     img: '',
-    pos: { x: 2.9, y: 5.8, z: 9.0 },
-    lookY: 1.3,
-    fov: 60
+    pos: { x: 0.45, y: 4.35, z: 9.2 },
+    lookY: 1.7,
+    fov: 65
   },
   {
     id: 'cinematic',
     name: 'Cinematic',
-    desc: 'Low heroic',
+    desc: 'Wide Subway-style chase view',
     img: '',
-    pos: { x: 0, y: 4.8, z: 8.8 },
-    lookY: 1.5,
-    fov: 64
+    pos: { x: 0, y: 4.1, z: 9.4 },
+    lookY: 1.75,
+    fov: 68
   }
 ];
     const GATE_COLORS = [
@@ -1040,7 +1040,8 @@ const CAMERAS = [
           sigG.position.set(-6.35, 3.8, 0.22);
           const sigR = new THREE.Mesh(new THREE.CircleGeometry(0.22, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
           sigR.position.set(6.35, 3.8, 0.22);
-          arch.add(pL, pR, beam, truss, banR, banL, clockG, sigG, sigR);
+          // Keep the center of the gantry clear so overhead clocks never block the runner's view.
+          arch.add(pL, pR, beam, truss, banR, banL, sigG, sigR);
           arch.position.z = z;
           scene.add(arch);
           scenery.push({ mesh: arch, kind: 'scenery' });
@@ -1687,7 +1688,7 @@ const CAMERAS = [
         for (let i = 0; i < 4; i++) {
           const cz = z - len * 0.35 + i * 2.4;
           const m = new THREE.Sprite(coinSprMat);
-          m.scale.set(1.08, 1.08, 1);
+          m.scale.set(0.72, 0.72, 1);
           m.position.set(LANE_X[lane], 4.35, cz); scene.add(m);
           entities.push({ kind: 'coin', mesh: m, lane, z: cz, y: 4.35, length: 0.8, speedExtra: 0, collected: false });
         }
@@ -1746,7 +1747,7 @@ const CAMERAS = [
       for (let i = 0; i < count; i++) {
         const cz = startZ - i * 2.5, cy = arc ? 1.2 + Math.sin((i / (count - 1)) * Math.PI) * 1.95 : 1.12;
         const m = new THREE.Sprite(coinSprMat);
-        m.scale.set(1.08, 1.08, 1);
+        m.scale.set(0.72, 0.72, 1);
         m.position.set(LANE_X[lane], cy, cz); scene.add(m);
         entities.push({ kind: 'coin', mesh: m, lane, z: cz, y: cy, length: 0.8, speedExtra: 0, collected: false });
       }
@@ -1789,54 +1790,37 @@ const CAMERAS = [
       setTimeout(() => el.remove(), 820);
     }
     function flyCoinToHUD(x, y, z) {
-  const target = document.getElementById('hud-coins');
-  if (!target) return;
-
-  const p = new THREE.Vector3(x, y, z).project(camera);
-  const canvasRect = renderer.domElement.getBoundingClientRect();
-
-  const startX = canvasRect.left + (p.x * 0.5 + 0.5) * canvasRect.width;
-  const startY = canvasRect.top + (-p.y * 0.5 + 0.5) * canvasRect.height;
-
-  const rect = target.getBoundingClientRect();
-  const endX = rect.left + rect.width / 2;
-  const endY = rect.top + rect.height / 2;
-
-  const coin = document.createElement('div');
-  coin.textContent = '$';
-
-  Object.assign(coin.style, {
-    position: 'fixed',
-    left: `${startX - 10}px`,
-    top: `${startY - 10}px`,
-    width: '20px',
-    height: '20px',
-    borderRadius: '50%',
-    background: '#fbbf24',
-    color: '#78350f',
-    fontWeight: '900',
-    textAlign: 'center',
-    lineHeight: '20px',
-    zIndex: '999',
-    pointerEvents: 'none',
-    boxShadow: '0 0 12px #fbbf24'
-  });
-
-  document.body.appendChild(coin);
-
-  const dx = endX - startX;
-  const dy = endY - startY;
-
-  const animation = coin.animate([
-    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-    { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0.2 }
-  ], {
-    duration: 450,
-    easing: 'cubic-bezier(.2,.8,.3,1)'
-  });
-
-  animation.onfinish = () => coin.remove();
-}
+      const target = document.getElementById('hud-coins');
+      if (!target) return;
+      const p = new THREE.Vector3(x, y, z).project(camera);
+      const canvasRect = renderer.domElement.getBoundingClientRect();
+      const startX = canvasRect.left + (p.x * 0.5 + 0.5) * canvasRect.width;
+      const startY = canvasRect.top + (-p.y * 0.5 + 0.5) * canvasRect.height;
+      const rect = target.getBoundingClientRect();
+      const endX = rect.left + rect.width / 2;
+      const endY = rect.top + rect.height / 2;
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const coin = document.createElement('div');
+      coin.textContent = '●';
+      Object.assign(coin.style, {
+        position: 'fixed', left: `${startX - 13}px`, top: `${startY - 13}px`,
+        width: '26px', height: '26px', borderRadius: '50%',
+        background: 'radial-gradient(circle at 35% 30%, #fff7ad 0 12%, #facc15 35%, #d97706 100%)',
+        border: '2px solid #fff1a6', color: '#92400e', fontSize: '17px',
+        fontWeight: '900', textAlign: 'center', lineHeight: '22px',
+        zIndex: '9999', pointerEvents: 'none',
+        boxShadow: '0 0 10px rgba(250,204,21,.9), inset 0 0 3px #fff'
+      });
+      document.body.appendChild(coin);
+      const animation = coin.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: `translate(${dx * 0.42}px,${dy * 0.42 - 62}px) scale(.82) rotate(160deg)`, opacity: 1, offset: 0.48 },
+        { transform: `translate(${dx}px,${dy}px) scale(.18) rotate(360deg)`, opacity: .15, offset: 1 }
+      ], { duration: 720, easing: 'cubic-bezier(.18,.72,.28,1)' });
+      animation.onfinish = () => coin.remove();
+      animation.oncancel = () => coin.remove();
+    }
 
     function updateNeuroBadge() {
       const b = document.getElementById('neuro-badge');
@@ -1988,24 +1972,24 @@ const CAMERAS = [
       stopBGM(); renderMenuStats(); setUIState('gameover');
     }
 
-    const curCamPos = new THREE.Vector3(0, 4.85, 7.4);
-    const curLook = new THREE.Vector3(0, 1.8, -8);
+    const curCamPos = new THREE.Vector3(0, 4.25, 9.2);
+    const curLook = new THREE.Vector3(0, 1.7, -11);
 
     function updateCamera(dt) {
       const cD = CAMERAS.find((c) => c.id === save.camId) || CAMERAS[0];
       if (state === 'menu') {
         const tx = cD.id === 'angled' ? 2.3 : 0;
-        const ty = cD.id === 'cinematic' ? 2.2 : cD.id === 'angled' ? 2.65 : 2.8;
-        const tz = cD.id === 'cinematic' ? 5.2 : 5.8;
+        const ty = cD.id === 'cinematic' ? 2.0 : cD.id === 'angled' ? 2.2 : 2.25;
+        const tz = cD.id === 'cinematic' ? 5.8 : 6.1;
         curCamPos.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 6));
-        curLook.lerp(new THREE.Vector3(0, 1.5, -0.5), Math.min(1, dt * 6));
+        curLook.lerp(new THREE.Vector3(0, 1.55, -0.5), Math.min(1, dt * 6));
         camera.fov += (cD.fov - camera.fov) * Math.min(1, dt * 6);
         camera.updateProjectionMatrix();
       } else {
         const sx = shakeTime > 0 ? (Math.random() - 0.5) * 0.42 : 0;
         const sy = shakeTime > 0 ? (Math.random() - 0.5) * 0.42 : 0;
         curCamPos.lerp(new THREE.Vector3(laneX * (cD.id === 'angled' ? 0.55 : 0.72) + cD.pos.x + sx, cD.pos.y + playerY * 0.35 + sy, cD.pos.z), Math.min(1, dt * 9));
-        curLook.lerp(new THREE.Vector3(laneX * 0.45, cD.lookY + playerY * 0.25, -14), Math.min(1, dt * 10));
+        curLook.lerp(new THREE.Vector3(laneX * 0.45, cD.lookY + playerY * 0.25, -11), Math.min(1, dt * 10));
         const boost = Math.min(9, (speed - 25) * 0.4 + (flowMult - 1) * 0.6);
         camera.fov += ((cD.fov + boost) - camera.fov) * Math.min(1, dt * 4);
         camera.updateProjectionMatrix();
@@ -2149,26 +2133,22 @@ const CAMERAS = [
               else { boardActive = true; boardTimer = Math.max(boardTimer, 14); if (boardMesh) boardMesh.visible = true; popText('SHIELD!', '#fde047'); }
             }
           } else if (e.kind === 'coin') {
-  e.mesh.position.y = e.y + Math.sin(runTime * 5 + e.z * 0.5) * 0.14;
+            e.mesh.position.y = e.y + Math.sin(runTime * 5 + e.z * 0.5) * 0.14;
 
-  if (magnetTimer > 0 && e.z > -18 && e.z < 2) {
-    e.mesh.position.x += (laneX - e.mesh.position.x) * Math.min(1, dt * 12);
-    e.mesh.position.y += ((playerY + 1.1) - e.mesh.position.y) * Math.min(1, dt * 12);
-  }
+            if (magnetTimer > 0 && e.z > -18 && e.z < 2) {
+              e.mesh.position.x += (laneX - e.mesh.position.x) * Math.min(1, dt * 12);
+              e.mesh.position.y += ((playerY + 1.1) - e.mesh.position.y) * Math.min(1, dt * 12);
+            }
 
-  const cDistX = Math.abs(e.mesh.position.x - laneX);
-  if (!e.collected && Math.abs(e.z) < 1.35 && cDistX < 1.15 && Math.abs(e.mesh.position.y - (playerY + pH * 0.5)) < 1.55) {
-    e.collected = true;
-    runCoins++;
-    score += 10 * flowMult;
-    sfxCoin();
-    spawnBurst(e.mesh.position.x, e.mesh.position.y, e.z, 0xfde047, 5);
-    e.mesh.visible = false;
-  }
-}
             const cDistX = Math.abs(e.mesh.position.x - laneX);
             if (!e.collected && Math.abs(e.z) < 1.35 && cDistX < 1.15 && Math.abs(e.mesh.position.y - (playerY + pH * 0.5)) < 1.55) {
-              e.collected = true; e.mesh.visible = false; runCoins++; score += 10 * flowMult; sfxCoin(); spawnBurst(e.mesh.position.x, e.mesh.position.y, e.z, 0xfde047, 5);
+              e.collected = true;
+              runCoins++;
+              score += 10 * flowMult;
+              sfxCoin();
+              spawnBurst(e.mesh.position.x, e.mesh.position.y, e.z, 0xfde047, 5);
+              flyCoinToHUD(e.mesh.position.x, e.mesh.position.y, e.z);
+              e.mesh.visible = false;
             }
           } else if (e.kind === 'gate') {
             if (e.isTarget) { const sPulse = 1 + Math.sin(runTime * 10) * 0.035; e.mesh.scale.set(sPulse, 1, 1); }
