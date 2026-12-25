@@ -1788,6 +1788,55 @@ const CAMERAS = [
       document.getElementById('pop-layer').appendChild(el);
       setTimeout(() => el.remove(), 820);
     }
+    function flyCoinToHUD(x, y, z) {
+  const target = document.getElementById('hud-coins');
+  if (!target) return;
+
+  const p = new THREE.Vector3(x, y, z).project(camera);
+  const canvasRect = renderer.domElement.getBoundingClientRect();
+
+  const startX = canvasRect.left + (p.x * 0.5 + 0.5) * canvasRect.width;
+  const startY = canvasRect.top + (-p.y * 0.5 + 0.5) * canvasRect.height;
+
+  const rect = target.getBoundingClientRect();
+  const endX = rect.left + rect.width / 2;
+  const endY = rect.top + rect.height / 2;
+
+  const coin = document.createElement('div');
+  coin.textContent = '$';
+
+  Object.assign(coin.style, {
+    position: 'fixed',
+    left: `${startX - 10}px`,
+    top: `${startY - 10}px`,
+    width: '20px',
+    height: '20px',
+    borderRadius: '50%',
+    background: '#fbbf24',
+    color: '#78350f',
+    fontWeight: '900',
+    textAlign: 'center',
+    lineHeight: '20px',
+    zIndex: '999',
+    pointerEvents: 'none',
+    boxShadow: '0 0 12px #fbbf24'
+  });
+
+  document.body.appendChild(coin);
+
+  const dx = endX - startX;
+  const dy = endY - startY;
+
+  const animation = coin.animate([
+    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0.2 }
+  ], {
+    duration: 450,
+    easing: 'cubic-bezier(.2,.8,.3,1)'
+  });
+
+  animation.onfinish = () => coin.remove();
+}
 
     function updateNeuroBadge() {
       const b = document.getElementById('neuro-badge');
